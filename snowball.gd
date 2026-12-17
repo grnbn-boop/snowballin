@@ -1,0 +1,78 @@
+extends Node2D
+@onready var hill: Node2D = $"../hill"
+
+var start_pos := Vector2(32,200)
+var radius: float
+var velocity: Vector2
+var force: float = 0
+var angle: float = 0
+var launch_scale = 6
+var white: Color = Color.WHITE
+var test_speed = 50
+
+var gravity = 980
+
+var launched: bool
+var grounded: bool
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	radius = 1
+	position = start_pos
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	if launched == false:
+		if Input.is_action_pressed("ui_right"):
+			position.x += test_speed * delta
+	
+		if Input.is_action_pressed("ui_left"):
+			position.x -= test_speed * delta
+	
+		if Input.is_action_pressed("ui_up"):
+			force += 1
+	
+		if Input.is_action_pressed("ui_down"):
+			force -= 1
+		
+		if Input.is_action_pressed("angle_up"):
+			angle += 1
+			
+		if Input.is_action_pressed("angle_down"):
+			angle -= 1
+		
+		if Input.is_action_just_pressed("launch"):
+			launched = true
+			ball_launch()
+			print("Ball launched: ", velocity)
+			
+		position.y = ball_movin()
+		
+	force = clamp(force, 1, 100)
+	angle = clamp(angle, 0, 85)
+	print("Force: ", force)
+	print("Angle: ", angle)
+	
+	var surface_y = ball_movin()
+	
+	if launched == true:
+		velocity.y += gravity * delta
+		position += velocity * delta
+		if surface_y < position.y:
+			position.y = surface_y
+			velocity.y = 0
+
+func ball_movin() -> float:
+	var posy_y = hill.resting_height(radius)
+	posy_y = hill.base_y - (posy_y * hill.column_width)
+	return posy_y
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, (hill.column_width*radius), Color.WHITE, true, -1.0, false)
+	pass
+
+func ball_launch() -> void:
+	var rad = deg_to_rad(angle)
+	var conv = Vector2.from_angle(rad * -1)
+	velocity = conv * force * launch_scale

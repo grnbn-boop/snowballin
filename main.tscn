@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://pc6bqgggto2o"]
+
+[ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://cnf8wonldj3ke" path="res://snowball.gd" id="2_0xm2m"]
+
+[node name="Main" type="Node2D"]
+
+[node name="hill" type="Node2D" parent="."]
+script = ExtResource("1_ig7tw")
+
+[node name="snowball" type="Node2D" parent="."]
+script = ExtResource("2_0xm2m")
