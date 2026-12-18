@@ -14,7 +14,7 @@ func _ready() -> void:
 	var last
 	for i in 150:
 		last = height
-		if i > 5:
+		if i > 9:
 			height = last - (randi() % 2)
 			#print(height)
 			height = clampi(height, 1, 50)
@@ -51,3 +51,10 @@ func resting_height(r):
 			best = temp_place
 	
 	return best
+
+func slope_under(k):
+	var cx = hill_under()
+	if (cx - k) < 0 or (cx + k) > heights.size()-1:
+		return 0
+	var diff = (heights[cx - k] - heights[cx + k]) / (2.0*k)
+	return diff

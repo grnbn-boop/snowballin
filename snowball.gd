@@ -9,6 +9,7 @@ var angle: float = 0
 var launch_scale = 6
 var white: Color = Color.WHITE
 var test_speed = 50
+var slope_check = 2
 
 var gravity = 980
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	print("col ", hill.hill_under(), " | slope ", hill.slope_under(slope_check), " | grounded ", grounded, " | vx ", velocity.x)
 	if launched == false:
 		if Input.is_action_pressed("ui_right"):
 			position.x += test_speed * delta
@@ -32,18 +34,23 @@ func _process(delta: float) -> void:
 	
 		if Input.is_action_pressed("ui_up"):
 			force += 1
+			print("Force: ", force)
 	
 		if Input.is_action_pressed("ui_down"):
 			force -= 1
+			print("Force: ", force)
 		
 		if Input.is_action_pressed("angle_up"):
 			angle += 1
+			print("Angle: ", angle)
 			
 		if Input.is_action_pressed("angle_down"):
 			angle -= 1
+			print("Angle: ", angle)
 		
 		if Input.is_action_just_pressed("launch"):
 			launched = true
+			grounded = false
 			ball_launch()
 			print("Ball launched: ", velocity)
 			
@@ -51,8 +58,7 @@ func _process(delta: float) -> void:
 		
 	force = clamp(force, 1, 100)
 	angle = clamp(angle, 0, 85)
-	print("Force: ", force)
-	print("Angle: ", angle)
+	
 	
 	var surface_y = ball_movin()
 	
@@ -60,8 +66,11 @@ func _process(delta: float) -> void:
 		velocity.y += gravity * delta
 		position += velocity * delta
 		if surface_y < position.y:
+			grounded = true
 			position.y = surface_y
 			velocity.y = 0
+			if grounded == true:
+				velocity.x += hill.slope_under(slope_check) * 5 * delta
 
 func ball_movin() -> float:
 	var posy_y = hill.resting_height(radius)
