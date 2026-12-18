@@ -7,6 +7,8 @@ var column_width := 8                  #base unit (16 pixels = 1 unit)
 var base_y := 600                       #pixels on screen
 var x_offset := 16
 
+const floor_height = 1
+
 # Called when the node enters the scene tree for the first time.
 # This builds the downward hill
 func _ready() -> void:
@@ -17,7 +19,7 @@ func _ready() -> void:
 		if i > 9:
 			height = last - (randi() % 2)
 			#print(height)
-			height = clampi(height, 1, 50)
+			height = clampi(height, floor_height, 50)
 			#print(height)
 		heights.append(height)
 
@@ -42,12 +44,14 @@ func resting_height(r):
 	var best = -100
 	var cx = hill_under()
 	var temp_place
+	
 	for dx in range(-r, r+1):
-		var col = cx+dx
-		if col < 0 or col > heights.size()-1:
-			continue
-		temp_place = heights[col] + sqrt(r*r - dx*dx)
-		if (temp_place > best):
+		var col = cx + dx
+		var h = floor_height
+		if col >= 0 and col <= heights.size() - 1:
+			h = heights[col]
+		temp_place = h + sqrt(r*r - dx*dx)
+		if temp_place > best:
 			best = temp_place
 	
 	return best
