@@ -8,6 +8,7 @@ var base_y := 600                       #pixels on screen
 var x_offset := 16
 
 const floor_height = 1
+const plateau = 9
 
 # Called when the node enters the scene tree for the first time.
 # This builds the downward hill
@@ -24,6 +25,12 @@ func _draw() -> void:
 		draw_rect(Rect2(x_offset, (base_y - i * column_width), column_width, (i * column_width)), Color.WHITE)
 		x_offset += column_width
 	x_offset = 16
+	#big ole 1 tile floor on either side
+	var floor_h = floor_height * column_width
+	var left_h = heights[0] * column_width
+	draw_rect(Rect2(x_offset + heights.size() * column_width, base_y - floor_h, 5000, floor_h), Color.WHITE)
+	draw_rect(Rect2(x_offset - 5000, base_y - left_h, 5000, left_h), Color.WHITE)
+	draw_rect(Rect2(x_offset - 5000, base_y, 10000 + heights.size() * column_width, 2000), Color.WHITE)
 
 func hill_build() -> void:
 	heights.clear()
@@ -31,7 +38,7 @@ func hill_build() -> void:
 	var last
 	for i in 150:
 		last = height
-		if i > 9:
+		if i > plateau:
 			height = last - (randi() % 2)
 			#print(height)
 			height = clampi(height, floor_height, 50)

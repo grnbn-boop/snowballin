@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://pc6bqgggto2o"]
+[gd_scene load_steps=5 format=3 uid="uid://pc6bqgggto2o"]
 
 [ext_resource type="Script" uid="uid://dteav87hcw1v2" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://cnf8wonldj3ke" path="res://snowball.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://dn8p67m3q4hxm" path="res://snowball_cam.gd" id="4_1bvp3"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_h2yge")
@@ -14,3 +15,13 @@ script = ExtResource("1_ig7tw")
 script = ExtResource("2_0xm2m")
 snow_grow = 0.002
 hill_speed = 150
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(577, 324)
+limit_enabled = false
+limit_left = 0
+limit_top = 0
+limit_right = 1152
+limit_bottom = 648
+position_smoothing_enabled = true
+script = ExtResource("4_1bvp3")

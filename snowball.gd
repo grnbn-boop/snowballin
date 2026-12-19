@@ -42,20 +42,22 @@ func _process(delta: float) -> void:
 		if Input.is_action_pressed("ui_left"):
 			position.x -= test_speed * delta
 	
+		position.x = clampf(position.x, hill.x_offset, (hill.x_offset + (hill.plateau + 1) * hill.column_width))
+	
 		if Input.is_action_pressed("ui_up"):
-			force += 1
+			force += 5 * delta
 			print("Force: ", force)
 	
 		if Input.is_action_pressed("ui_down"):
-			force -= 1
+			force -= 5 * delta
 			print("Force: ", force)
 		
 		if Input.is_action_pressed("angle_up"):
-			angle += 1
+			angle += 1 * delta
 			print("Angle: ", angle)
 			
 		if Input.is_action_pressed("angle_down"):
-			angle -= 1
+			angle -= 1 * delta
 			print("Angle: ", angle)
 		
 		if Input.is_action_just_pressed("launch"):
