@@ -11,11 +11,15 @@ var white: Color = Color.WHITE
 var test_speed = 50
 var slope_check = 2
 
-const friction = 15
+@export var friction: float = 15.0
 const gravity = 980
+@export var snow_grow: float = 0.0016666666667
+@export var hill_speed = 5
 
 var launched: bool
 var grounded: bool
+
+signal run_done(final_radius: float)
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -65,21 +69,25 @@ func _process(delta: float) -> void:
 	force = clamp(force, 1, 100)
 	angle = clamp(angle, 0, 85)
 	
-	
-	var surface_y = ball_movin()
-	
 	if launched == true:
 		grounded = false
 		velocity.y += gravity * delta
 		position += velocity * delta
+		var surface_y = ball_movin()
 		if surface_y < position.y:
 			grounded = true
 			position.y = surface_y
 			velocity.y = 0
 			if grounded == true:
-				velocity.x += hill.slope_under(slope_check) * 5 * delta
-				velocity.x = move_toward(velocity.x, 0, friction * delta)
+				velocity.x += hill.slope_under(slope_check) * hill_speed * delta
+				var effective_friction = friction / sqrt(radius)
+				velocity.x = move_toward(velocity.x, 0, effective_friction * delta)
 				ball_grow(delta)
+		if velocity.x == 0:
+			run_done.emit(radius)
+	
+	#velocity.x = clamp(velocity.x, 0.0, 600.0)     #bring this back if long hills get to wild
+
 
 func ball_movin() -> float:
 	var posy_y = hill.resting_height(radius)
@@ -97,6 +105,13 @@ func ball_launch() -> void:
 
 func ball_grow(d) -> void:
 	if velocity.x > 0:
-		radius += 1 * d
+		radius += (snow_grow * d * velocity.x) / max(radius, 1.0)
 		queue_redraw()
 		print(radius)
+
+func ball_reset() -> void:
+	launched = false
+	radius = 1.0
+	velocity = Vector2.ZERO
+	position = start_pos
+	queue_redraw()

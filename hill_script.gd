@@ -12,16 +12,7 @@ const floor_height = 1
 # Called when the node enters the scene tree for the first time.
 # This builds the downward hill
 func _ready() -> void:
-	var height = 50
-	var last
-	for i in 150:
-		last = height
-		if i > 9:
-			height = last - (randi() % 2)
-			#print(height)
-			height = clampi(height, floor_height, 50)
-			#print(height)
-		heights.append(height)
+	hill_build()                  #turn this back on if we need to test the same hill
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -33,6 +24,20 @@ func _draw() -> void:
 		draw_rect(Rect2(x_offset, (base_y - i * column_width), column_width, (i * column_width)), Color.WHITE)
 		x_offset += column_width
 	x_offset = 16
+
+func hill_build() -> void:
+	heights.clear()
+	var height = 50
+	var last
+	for i in 150:
+		last = height
+		if i > 9:
+			height = last - (randi() % 2)
+			#print(height)
+			height = clampi(height, floor_height, 50)
+			#print(height)
+		heights.append(height)
+	queue_redraw()
 
 func hill_under() -> int:
 	var cx = ball.position.x - x_offset
