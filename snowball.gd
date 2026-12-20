@@ -10,6 +10,7 @@ var launch_scale = 6
 var white: Color = Color.WHITE
 var test_speed = 50
 var slope_check = 2
+var aim_toggle: float = 50
 
 @export var friction: float = 15.0
 const gravity = 980
@@ -18,6 +19,7 @@ const gravity = 980
 
 var launched: bool
 var grounded: bool
+var resting: bool
 
 signal run_done(final_radius: float)
 
@@ -35,7 +37,7 @@ func _process(delta: float) -> void:
 		if err != OK:
 			push_error("Failed to reload scene: %s" % err)
 	
-	if launched == false:
+	if launched == false and resting == false:
 		if Input.is_action_pressed("ui_right"):
 			position.x += test_speed * delta
 	
@@ -45,19 +47,19 @@ func _process(delta: float) -> void:
 		position.x = clampf(position.x, hill.x_offset, (hill.x_offset + (hill.plateau + 1) * hill.column_width))
 	
 		if Input.is_action_pressed("ui_up"):
-			force += 5 * delta
+			force += aim_toggle * delta
 			print("Force: ", force)
 	
 		if Input.is_action_pressed("ui_down"):
-			force -= 5 * delta
+			force -= aim_toggle * delta
 			print("Force: ", force)
 		
 		if Input.is_action_pressed("angle_up"):
-			angle += 1 * delta
+			angle += aim_toggle * delta
 			print("Angle: ", angle)
 			
 		if Input.is_action_pressed("angle_down"):
-			angle -= 1 * delta
+			angle -= aim_toggle * delta
 			print("Angle: ", angle)
 		
 		if Input.is_action_just_pressed("launch"):
@@ -76,25 +78,36 @@ func _process(delta: float) -> void:
 		velocity.y += gravity * delta
 		position += velocity * delta
 		var surface_y = ball_movin()
-		if surface_y < position.y:
+		#var gap = surface_y - position.y     #positive = floating, negative = sunk
+		#var tolerance = hill.column_width
+		
+		if position.y >= surface_y and velocity.y > 0:
 			grounded = true
 			position.y = surface_y
-			velocity.y = 0
-			if grounded == true:
-				velocity.x += hill.slope_under(slope_check) * hill_speed * delta
-				var effective_friction = friction / sqrt(radius)
-				velocity.x = move_toward(velocity.x, 0, effective_friction * delta)
-				ball_grow(delta)
-		if velocity.x == 0:
+			velocity.y = surface_slope() * velocity.x
+			
+			velocity.x += hill.slope_under(slope_check) * hill_speed * delta
+			var effective_friction = friction / sqrt(radius)
+			velocity.x = move_toward(velocity.x, 0, effective_friction * delta)
+			ball_grow(delta)
+			
+		if velocity.x == 0 and not resting:
+			resting = true
 			run_done.emit(radius)
+		
 	
 	#velocity.x = clamp(velocity.x, 0.0, 600.0)     #bring this back if long hills get to wild
 
 
 func ball_movin() -> float:
-	var posy_y = hill.resting_height(radius)
-	posy_y = hill.base_y - (posy_y * hill.column_width)
-	return posy_y
+	var xc = (position.x - hill.x_offset) / hill.column_width
+	return hill.base_y - hill.resting_at(xc, radius) * hill.column_width
+
+
+func surface_slope() -> float:
+	var xc = (position.x - hill.x_offset) / hill.column_width
+	return (hill.resting_at(xc - 0.25, radius) - hill.resting_at(xc + 0.25, radius)) / 0.5
+
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, (hill.column_width*radius), Color.WHITE, true, -1.0, false)
@@ -113,6 +126,7 @@ func ball_grow(d) -> void:
 
 func ball_reset() -> void:
 	launched = false
+	resting = false
 	radius = 1.0
 	velocity = Vector2.ZERO
 	position = start_pos

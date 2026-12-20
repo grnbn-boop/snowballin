@@ -2,7 +2,7 @@ extends Node2D
 @onready var ball: Node2D = $"../snowball"
 # max height should be 37ish? (600/16)
 
-var heights: Array[int]
+var heights: Array[float]
 var column_width := 8                  #base unit (16 pixels = 1 unit)
 var base_y := 600                       #pixels on screen
 var x_offset := 16
@@ -35,13 +35,15 @@ func _draw() -> void:
 func hill_build() -> void:
 	heights.clear()
 	var height = 50
+	var slope = 0
 	var last
 	for i in 150:
-		last = height
+		#last = height
 		if i > plateau:
-			height = last - (randi() % 2)
+			slope = clampf(slope + randf_range(-0.08, 0.12), 0.1, 1.0)
 			#print(height)
-			height = clampi(height, floor_height, 50)
+			height = maxf(height - slope, floor_height)
+			#height = clampi(height, floor_height, 50)
 			#print(height)
 		heights.append(height)
 	queue_redraw()
@@ -65,7 +67,6 @@ func resting_height(r):
 		temp_place = h + sqrt(r*r - dx*dx)
 		if temp_place > best:
 			best = temp_place
-	
 	return best
 
 func slope_under(k):
@@ -74,3 +75,21 @@ func slope_under(k):
 		return 0
 	var diff = (heights[cx - k] - heights[cx + k]) / (2.0*k)
 	return diff
+
+func _col_h(i: int) -> float:
+	if i < 0: return heights[0]
+	if i >= heights.size(): return floor_height
+	return heights[i]
+
+func surface_at(x: float) -> float:
+	var t := x - 0.5
+	var i := floori(t)
+	return lerpf(_col_h(i), _col_h(i+1), t - i)
+
+func resting_at(x: float, r: float) -> float:
+	var best := -100.0
+	var steps := int(ceil(r)) * 4
+	for s in range(-steps, steps + 1):
+		var dx := r * s / float(steps)
+		best = maxf(best, surface_at(x + dx) + sqrt(maxf(r * r - dx * dx, 0.0)))
+	return best

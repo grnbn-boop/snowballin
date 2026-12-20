@@ -1,9 +1,18 @@
 extends Node2D
 @onready var hill: Node2D = $hill
 @onready var snowball: Node2D = $snowball
+@onready var camera_2d: Camera2D = $Camera2D
+
+const F_SCENE: PackedScene = preload("res://fairy.tscn")
 
 var saved_balls: Array[float] = []
 var debug_lines = 0
+
+const RADI_BASE = 15.0
+const RADI_MID = 10.0
+const RADI_HEAD = 5.0
+
+var score
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -19,8 +28,23 @@ func snow_score_build(rad):
 	saved_balls.append(rad)
 	print("Snowball Saved: ", saved_balls[debug_lines])
 	debug_lines += 1
-	if saved_balls.size() < 3:
-		hill.hill_build()
-		snowball.ball_reset()
+	fairy_pickup()
+	#if saved_balls.size() < 3:
+		#hill.hill_build()
+		#snowball.ball_reset()
+		#camera_2d.cam_reset()
 	#if saved_balls.size() == 3:
-		#this is where snowman stuff goes
+		##score_calc
+		#var err := get_tree().reload_current_scene()
+		#if err != OK:
+			#push_error("Failed to reload scene: %s" % err)
+
+#func score_calc(sb: Array) -> void:
+	#sb[]
+
+func fairy_pickup() -> void:
+	var fairy = F_SCENE.instantiate()
+	add_child(fairy)
+	fairy.position = Vector2(snowball.position.x + 500, snowball.position.y - 500)
+	var tween = fairy.create_tween()
+	tween.tween_property(fairy, "position", snowball.position, 1.0)

@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://uuma3psfvsrj"]
+
+[ext_resource type="Texture2D" uid="uid://deu28skf8q0mu" path="res://sprites/fairy-Sheet.png" id="1_bwnlq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1xv88"]
+atlas = ExtResource("1_bwnlq")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8o0ww"]
+atlas = ExtResource("1_bwnlq")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2h5l"]
+atlas = ExtResource("1_bwnlq")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_peqol"]
+atlas = ExtResource("1_bwnlq")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_up6m8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1xv88")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8o0ww")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2h5l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_peqol")
+}],
+"loop": true,
+"name": &"base",
+"speed": 6.0
+}]
+
+[node name="Fairy" type="AnimatedSprite2D"]
+texture_filter = 5
+sprite_frames = SubResource("SpriteFrames_up6m8")
+animation = &"base"
+autoplay = "base"
