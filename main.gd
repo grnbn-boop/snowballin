@@ -8,9 +8,11 @@ const F_SCENE: PackedScene = preload("res://fairy.tscn")
 var saved_balls: Array[float] = []
 var debug_lines = 0
 
-const RADI_BASE = 15.0
-const RADI_MID = 10.0
+const RADI_BASE = 15.0               # desired score values for each part of the snowman in radius
+const RADI_MID = 10.0                # pretty sure we'll need to tweak these
 const RADI_HEAD = 5.0
+
+const F_SPACE = 10                   # number of pixels apart the fairies are when picking up the snowball
 
 var score
 
@@ -43,8 +45,19 @@ func snow_score_build(rad):
 	#sb[]
 
 func fairy_pickup() -> void:
-	var fairy = F_SCENE.instantiate()
-	add_child(fairy)
-	fairy.position = Vector2(snowball.position.x + 500, snowball.position.y - 500)
-	var tween = fairy.create_tween()
-	tween.tween_property(fairy, "position", snowball.position, 1.0)
+	var n = roundi(2.0 * snowball.radius * hill.column_width / F_SPACE)
+	n = clampi(n, 2, 15)
+	for i in range(n):
+		var fairy = F_SCENE.instantiate()
+		add_child(fairy)
+		fairy.position = Vector2(snowball.position.x + (500 + randf_range(-100, 100)), snowball.position.y + (500 + randf_range(-100, 100)))
+		var frac: float = (i + 0.5) / n
+		frac = lerp(0.0, -PI, frac)
+		
+		var snow_get = Vector2.from_angle(frac) * Vector2(snowball.radius * hill.column_width, 0)
+		var target = snowball.position + snow_get
+		
+		if target.x > snowball.position.x:
+			fairy.flip_h = true
+		var tween = fairy.create_tween()
+		tween.tween_property(fairy, "position", target, 1.0)

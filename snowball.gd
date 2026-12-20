@@ -12,7 +12,7 @@ var test_speed = 50
 var slope_check = 2
 var aim_toggle: float = 50
 
-@export var friction: float = 15.0
+@export var friction: float = 45.0
 const gravity = 980
 @export var snow_grow: float = 0.0016666666667
 @export var hill_speed = 5
