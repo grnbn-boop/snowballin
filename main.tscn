@@ -1,9 +1,16 @@
-[gd_scene load_steps=5 format=3 uid="uid://pc6bqgggto2o"]
+[gd_scene load_steps=7 format=3 uid="uid://pc6bqgggto2o"]
 
 [ext_resource type="Script" uid="uid://dteav87hcw1v2" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://cnf8wonldj3ke" path="res://snowball.gd" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://dn8p67m3q4hxm" path="res://snowball_cam.gd" id="4_1bvp3"]
+[ext_resource type="FontFile" uid="uid://cay1vrllteen" path="res://fonts/Jersey10-Regular.ttf" id="5_lquwl"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_7mycd"]
+font = ExtResource("5_lquwl")
+font_size = 271
+outline_size = 18
+outline_color = Color(0, 0, 0, 1)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_h2yge")
@@ -25,3 +32,32 @@ limit_right = 1152
 limit_bottom = 648
 position_smoothing_enabled = true
 script = ExtResource("4_1bvp3")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Bod" type="Label" parent="CanvasLayer"]
+visible = false
+offset_left = 38.0
+offset_top = 387.0
+offset_right = 430.0
+offset_bottom = 678.0
+text = "Bod:"
+label_settings = SubResource("LabelSettings_7mycd")
+
+[node name="Mid" type="Label" parent="CanvasLayer"]
+visible = false
+offset_left = 40.0
+offset_top = 185.0
+offset_right = 432.0
+offset_bottom = 476.0
+text = "Mid:"
+label_settings = SubResource("LabelSettings_7mycd")
+
+[node name="Head" type="Label" parent="CanvasLayer"]
+visible = false
+offset_left = 40.0
+offset_top = -24.0
+offset_right = 548.0
+offset_bottom = 267.0
+text = "Head:"
+label_settings = SubResource("LabelSettings_7mycd")

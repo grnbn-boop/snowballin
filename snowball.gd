@@ -93,6 +93,7 @@ func _process(delta: float) -> void:
 			
 		if velocity.x == 0 and not resting:
 			resting = true
+			launched = false
 			run_done.emit(radius)
 		
 	
