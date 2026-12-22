@@ -42,7 +42,15 @@ func snow_score_build(rad):
 	scores.append(score_calc(rad, targets[index]))
 	index += 1
 	
-	await fairy_pickup()
+	if saved_balls.size() <= 2:
+		await fairy_pickup()
+		bang()
+		await fairy_carry()
+	else:
+		await bang()
+	
+	while not Input.is_anything_pressed(): 
+		await get_tree().process_frame
 	
 	if saved_balls.size() < 3:
 		bang_clear()
@@ -50,8 +58,14 @@ func snow_score_build(rad):
 		hill.hill_build()
 		snowball.ball_reset()
 		camera_2d.cam_reset()
-	#if saved_balls.size() == 3:
-		##score_calc
+	if saved_balls.size() == 3:
+		var scored = final_score()
+		bang_clear()
+		snowman_build()
+		
+		while not Input.is_anything_pressed(): 
+			await get_tree().process_frame
+		
 		#var err := get_tree().reload_current_scene()
 		#if err != OK:
 			#push_error("Failed to reload scene: %s" % err)
@@ -61,6 +75,14 @@ func score_calc(rad: float, target: float) -> float:
 	var score_one = 1 - diff / target
 	print ("Score: ", clampf(score_one, 0, 1))
 	return clampf(score_one, 0, 1)
+
+func sum(accum, number):
+	return accum + number
+
+func final_score() -> float:
+	var final: float = scores.reduce(sum, 0)
+	final = final / scores.size()
+	return final
 
 func fairy_pickup() -> void:
 	var n = roundi(2.0 * snowball.radius * hill.column_width / F_SPACE)
@@ -85,15 +107,15 @@ func fairy_pickup() -> void:
 		tween.tween_property(fairy, "position", target, 1.0)
 	
 	await tween.finished
-	bang()
 
+func fairy_carry() -> void:
 	for child in get_children():
 		if child is AnimatedSprite2D:
 			child.reparent(snowball)
 	
 	var hang = max((snowball.radius * hill.column_width), 16)
 	var target_y = Vector2(camera_2d.position.x, (hang+hang * -2.5))
-	tween = snowball.create_tween()
+	var tween = snowball.create_tween()
 	tween.tween_property(snowball, "position", target_y, 5.0)
 	await tween.finished
 
@@ -106,8 +128,34 @@ func bang() -> void:
 	for i in range(scores.size()):
 		score_ar_labels[i].text = "%s%d%%" % [score_name[i], scores[i] * 100]
 		score_ar_labels[i].show()
+		score_ar_labels[i].pivot_offset = score_ar_labels[i].size * 0.5
+		score_ar_labels[i].scale = Vector2(1.5, 1.5)
+		var tween = score_ar_labels[i].create_tween()
+		tween.tween_property(score_ar_labels[i], "scale", Vector2(1.0, 1.0), 1.0)\
+			.set_trans(Tween.TRANS_BACK)\
+			.set_ease(Tween.EASE_OUT)
 		await get_tree().create_timer(0.5).timeout
 
 func bang_clear() -> void:
 	for i in range(scores.size()):
 		score_ar_labels[i].hide()
+
+func snowman_build() -> void:
+	var base_r = saved_balls[2] * hill.column_width
+	var mid_r = saved_balls[1] * hill.column_width
+	var head_r = saved_balls[0] * hill.column_width
+	
+	var mid_y = snowball.position.y - base_r - mid_r
+	var head_y = mid_y - mid_r - head_r
+	
+	if saved_balls[0]:
+		var ball = snowbuild.new()
+		ball.radius = head_r
+		ball.position = Vector2(snowball.position.x, head_y)
+		add_child(ball)
+		
+	if saved_balls[1]:
+		var ball = snowbuild.new()
+		ball.radius = mid_r
+		ball.position = Vector2(snowball.position.x, mid_y)
+		add_child(ball)

@@ -67,12 +67,13 @@ func _process(delta: float) -> void:
 			grounded = false
 			ball_launch()
 			print("Ball launched: ", velocity)
-		
+			
+		queue_redraw()
 		position.y = ball_movin()
 		
 	force = clamp(force, 1, 100)
 	angle = clamp(angle, 0, 85)
-	
+		
 	if launched == true:
 		grounded = false
 		velocity.y += gravity * delta
@@ -111,7 +112,12 @@ func surface_slope() -> float:
 
 
 func _draw() -> void:
+	var distance = hill.column_width*radius
+	var direction = -deg_to_rad(angle)
+	
 	draw_circle(Vector2.ZERO, (hill.column_width*radius), Color.WHITE, true, -1.0, false)
+	if not launched:
+		draw_circle(Vector2.from_angle(direction) * (force + distance), 1.5, Color.RED, true, -1.0, true)
 	pass
 
 func ball_launch() -> void:
@@ -131,4 +137,6 @@ func ball_reset() -> void:
 	radius = 1.0
 	velocity = Vector2.ZERO
 	position = start_pos
+	force = 0
+	angle = 0
 	queue_redraw()
