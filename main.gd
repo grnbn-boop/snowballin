@@ -6,6 +6,7 @@ extends Node2D
 @onready var bod: Label = $CanvasLayer/Bod
 @onready var mid: Label = $CanvasLayer/Mid
 @onready var head: Label = $CanvasLayer/Head
+@onready var f_score: Label = $end_screen/final_score
 
 @onready var score_ar_labels: Array[Label] = [head, mid, bod]
 
@@ -33,6 +34,21 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("ui_home"):    #debug final snowman build testing
+		saved_balls = [3, 6, 9]
+		snowball.radius = 9
+		snowball.queue_redraw()
+		snowball.position = Vector2(1200, 569.124)
+		snowball.position.y = snowball.ball_movin()
+		snowball.resting = true
+		
+		await get_tree().process_frame  # let the camera see the ball
+		
+		while absf(camera_2d.get_screen_center_position().x - camera_2d.global_position.x) > 1.0:
+			await get_tree().process_frame  # still gliding
+		
+		snowman_build()
+	
 	pass
 
 func snow_score_build(rad):
@@ -59,22 +75,32 @@ func snow_score_build(rad):
 		snowball.ball_reset()
 		camera_2d.cam_reset()
 	if saved_balls.size() == 3:
-		var scored = final_score()
+		var scored = final_score() * 100
 		bang_clear()
-		snowman_build()
+		await snowman_build()
+		f_score.text = "%d%%" % [scored]
+		f_score.show()
 		
 		while not Input.is_anything_pressed(): 
 			await get_tree().process_frame
 		
-		#var err := get_tree().reload_current_scene()
-		#if err != OK:
-			#push_error("Failed to reload scene: %s" % err)
+		var err := get_tree().reload_current_scene()
+		if err != OK:
+			push_error("Failed to reload scene: %s" % err)
 
 func score_calc(rad: float, target: float) -> float:
 	var diff = abs(rad - target)
 	var score_one = 1 - diff / target
 	print ("Score: ", clampf(score_one, 0, 1))
 	return clampf(score_one, 0, 1)
+
+func cam_zoom(amount: float, time: float) -> void:
+	var tween = camera_2d.create_tween()
+	tween.tween_property(camera_2d, "zoom", Vector2(amount, amount), time)\
+	.set_trans(Tween.TRANS_ELASTIC)\
+	.set_ease(Tween.EASE_OUT_IN)
+	
+	await tween
 
 func sum(accum, number):
 	return accum + number
@@ -140,7 +166,8 @@ func bang_clear() -> void:
 	for i in range(scores.size()):
 		score_ar_labels[i].hide()
 
-func snowman_build() -> void:
+func snowman_build() -> void:            # build the snowman up from the bottom (base, mid, head)
+	#variables for the snowman radius per ball
 	var base_r = saved_balls[2] * hill.column_width
 	var mid_r = saved_balls[1] * hill.column_width
 	var head_r = saved_balls[0] * hill.column_width
@@ -148,14 +175,63 @@ func snowman_build() -> void:
 	var mid_y = snowball.position.y - base_r - mid_r
 	var head_y = mid_y - mid_r - head_r
 	
-	if saved_balls[0]:
-		var ball = snowbuild.new()
-		ball.radius = head_r
-		ball.position = Vector2(snowball.position.x, head_y)
-		add_child(ball)
+	# camera variables for zooming in per snowball
+	var top = head_y - head_r
+	var bottom = snowball.position.y + base_r
+	var height = bottom -top
+	var middle = Vector2(snowball.position.x, ((top+bottom) / 2))
+	var z = clampf(648.0 * 0.8 / height, 0.5, 1.5)
+	
+	var move = camera_2d.create_tween()
+	move.tween_property(camera_2d, "position", middle, 1.0)
+	await cam_zoom(z * 0.8, 1.0)
+	
+	await drop_ball(mid_r, mid_y)
+	cam_zoom(z * 0.9, 0.35)
+	
+	await drop_ball(head_r, head_y)
+	await cam_zoom(z, 0.35)
+
+func drop_ball(r: float, land_y: float) -> void:
+	var n = roundi(2.0 * r / F_SPACE)
+	n = clampi(n, 2, 8)
+	
+	var ball = snowbuild.new()
+	ball.radius = r
+	ball.position = Vector2(snowball.position.x, land_y - 500)
+	add_child(ball)
+	
+	for i in range(n):    # add the fairies to bring the ball down
+		var fairy = F_SCENE.instantiate()
+		ball.add_child(fairy)
+		var frac: float = (i + 0.5) / n
+		frac = lerp(0.0, -PI, frac)
 		
-	if saved_balls[1]:
-		var ball = snowbuild.new()
-		ball.radius = mid_r
-		ball.position = Vector2(snowball.position.x, mid_y)
-		add_child(ball)
+		var snow_get = Vector2.from_angle(frac) * Vector2(r, 0)
+		fairy.position = snow_get
+		
+		if snow_get.x > 0:
+			fairy.flip_h = true
+	
+	var tween = ball.create_tween()
+	tween.tween_property(ball, "position", Vector2(snowball.position.x, land_y), 1.0)
+	await tween.finished
+	
+	for child in ball.get_children():    # fairies let go, swoop under, then fly up and out
+			if child is AnimatedSprite2D:
+				var delay = randf_range(0.0, 0.15)
+				var down_time = randf_range(0.25, 0.35)
+				var up_time = randf_range(0.7, 1.0)
+				var depth = randf_range(40, 90)
+				
+				var y_tween = child.create_tween()
+				y_tween.tween_property(child, "position:y", child.position.y + depth, down_time).set_delay(0)\
+					.set_trans(Tween.TRANS_SINE)\
+					.set_ease(Tween.EASE_OUT)
+				y_tween.tween_property(child, "position:y", child.position.y - 700, up_time)\
+					.set_trans(Tween.TRANS_SINE)\
+					.set_ease(Tween.EASE_IN)
+				y_tween.tween_callback(child.queue_free)
+				
+				var x_tween = child.create_tween()
+				x_tween.tween_property(child, "position:x", child.position.x * 4, down_time + up_time).set_delay(delay)

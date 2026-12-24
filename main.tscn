@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://pc6bqgggto2o"]
+[gd_scene load_steps=8 format=3 uid="uid://pc6bqgggto2o"]
 
 [ext_resource type="Script" uid="uid://dteav87hcw1v2" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
@@ -11,6 +11,9 @@ font = ExtResource("5_lquwl")
 font_size = 271
 outline_size = 18
 outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_lquwl"]
+font = ExtResource("5_lquwl")
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_h2yge")
@@ -61,3 +64,12 @@ offset_right = 548.0
 offset_bottom = 267.0
 text = "Head:"
 label_settings = SubResource("LabelSettings_7mycd")
+
+[node name="end_screen" type="CanvasLayer" parent="."]
+
+[node name="final_score" type="Label" parent="end_screen"]
+visible = false
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Test"
+label_settings = SubResource("LabelSettings_lquwl")
