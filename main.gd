@@ -12,6 +12,8 @@ extends Node2D
 @onready var final_score_01: Sprite2D = $end_screen/FinalScore01
 @onready var final_score_02: Sprite2D = $end_screen/FinalScore02
 
+@onready var background: Node2D = $background
+
 @onready var score_ar_labels: Array[Label] = [head, mid, bod]
 
 const F_SCENE: PackedScene = preload("res://fairy.tscn")
@@ -30,6 +32,7 @@ const RADI_HEAD = 5.0
 const F_SPACE = 10                   # number of pixels apart the fairies are when picking up the snowball
 
 var index = 0
+var time_index = 1
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -55,16 +58,6 @@ func _process(delta: float) -> void:
 		
 		await snowman_build()
 		await drum_roll()
-		d_score.visible_ratio = 0.0
-		d_score.show()
-		d_score.text = ""
-		for i in scores.size():
-			d_score.text += "%s%d%%\n" % [score_name[i], scores[i] * 100]
-		
-		var tween = d_score.create_tween()
-		tween.tween_property(d_score, "visible_ratio", 1.0, 1.5)\
-			.set_trans(Tween.TRANS_QUAD)\
-			.set_ease(Tween.EASE_IN)
 		
 		while not Input.is_anything_pressed(): 
 			await get_tree().process_frame
@@ -72,6 +65,10 @@ func _process(delta: float) -> void:
 		var err := get_tree().reload_current_scene()
 		if err != OK:
 			push_error("Failed to reload scene: %s" % err)
+			
+	if Input.is_action_just_pressed("ui_end"):
+		background.time_skip(time_index)
+		time_index = (time_index + 1) % 3
 
 func snow_score_build(rad):
 	saved_balls.append(rad)
@@ -95,13 +92,12 @@ func snow_score_build(rad):
 		fairy_clear()
 		hill.hill_build()
 		snowball.ball_reset()
+		background.time_skip(index)
 		camera_2d.cam_reset()
 	if saved_balls.size() == 3:
-		var scored = final_score() * 100
 		bang_clear()
 		await snowman_build()
-		f_score.text = "%d%%" % [scored]
-		f_score.show()
+		await drum_roll()
 		
 		while not Input.is_anything_pressed(): 
 			await get_tree().process_frame
@@ -272,6 +268,17 @@ func drum_roll() -> void:
 		f_score.text = grades.pick_random()
 		await get_tree().create_timer(0.05).timeout
 	f_score.text = score_to_grade(final_score() * 100)
+	
+	d_score.visible_ratio = 0.0
+	d_score.show()
+	d_score.text = ""
+	for i in scores.size():
+		d_score.text += "%s%d%%\n" % [score_name[i], scores[i] * 100]
+		
+	var tween = d_score.create_tween()
+	tween.tween_property(d_score, "visible_ratio", 1.0, 1.5)\
+		.set_trans(Tween.TRANS_QUAD)\
+		.set_ease(Tween.EASE_IN)
 
 
 func score_to_grade(s) -> String:

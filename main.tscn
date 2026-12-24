@@ -1,12 +1,28 @@
-[gd_scene load_steps=11 format=3 uid="uid://pc6bqgggto2o"]
+[gd_scene load_steps=27 format=3 uid="uid://pc6bqgggto2o"]
 
 [ext_resource type="Script" uid="uid://dteav87hcw1v2" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://cnf8wonldj3ke" path="res://snowball.gd" id="2_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://c1db7688mqtx6" path="res://sprites/bg/snowball_bg_01_sky.png" id="2_dg77c"]
+[ext_resource type="Script" uid="uid://bdxqtx76w7nxc" path="res://time_skip.gd" id="2_w48qg"]
+[ext_resource type="Texture2D" uid="uid://c6dmi14cur4ed" path="res://sprites/bg/sun_day.png" id="3_ycdy4"]
 [ext_resource type="Script" uid="uid://dn8p67m3q4hxm" path="res://snowball_cam.gd" id="4_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://02iha1yarktp" path="res://sprites/bg/dusk/snowball_bg_02_sky.png" id="4_2cqfq"]
+[ext_resource type="Texture2D" uid="uid://d3ya01o2xn5fx" path="res://sprites/bg/snowball_bg_01_hill_f.png" id="4_dg77c"]
+[ext_resource type="Texture2D" uid="uid://cw7mn1hn8bn31" path="res://sprites/bg/night/moon_night.png" id="5_2cqfq"]
 [ext_resource type="FontFile" uid="uid://cay1vrllteen" path="res://fonts/Jersey10-Regular.ttf" id="5_lquwl"]
+[ext_resource type="Texture2D" uid="uid://cg5vtcls3nntr" path="res://sprites/bg/snowball_bg_01_hill_m.png" id="5_vivmo"]
+[ext_resource type="Texture2D" uid="uid://dme7ijh84eo4y" path="res://sprites/bg/night/snowball_bg_03_sky.png" id="5_yaehf"]
+[ext_resource type="Texture2D" uid="uid://c4pinc7rj2o1j" path="res://sprites/bg/snowball_bg_01_trees.png" id="6_2cqfq"]
 [ext_resource type="Texture2D" uid="uid://cb6tv4j4iqnk0" path="res://sprites/final_score_02.png" id="6_272bh"]
 [ext_resource type="Texture2D" uid="uid://jq5fg26qqoew" path="res://sprites/final_score_01.png" id="7_5vw27"]
+[ext_resource type="Texture2D" uid="uid://b5g6fxuxy3pt8" path="res://sprites/bg/dusk/snowball_bg_02_hill_f.png" id="7_ryguw"]
+[ext_resource type="Texture2D" uid="uid://bffjifluvf6mm" path="res://sprites/bg/night/snowball_bg_03_hill_f.png" id="8_d13ii"]
+[ext_resource type="Texture2D" uid="uid://dika4bbr6dq6g" path="res://sprites/bg/dusk/snowball_bg_02_hill_m.png" id="10_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://dsphbubtgtni5" path="res://sprites/bg/night/snowball_bg_03_hill_m.png" id="11_0odxb"]
+[ext_resource type="Texture2D" uid="uid://btoli1adg75dk" path="res://sprites/bg/dusk/snowball_bg_02_trees.png" id="13_lswn8"]
+[ext_resource type="Texture2D" uid="uid://b1x5pkjb00i66" path="res://sprites/bg/night/snowball_bg_03_trees.png" id="14_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://d0ilddt5qhfts" path="res://sprites/bg/dusk/sun_dusk.png" id="16_d13ii"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_7mycd"]
 font = ExtResource("5_lquwl")
@@ -29,6 +45,101 @@ outline_color = Color(0, 0, 0, 1)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_h2yge")
+
+[node name="background" type="Node2D" parent="."]
+texture_filter = 1
+script = ExtResource("2_w48qg")
+sky_bgs = Array[Texture2D]([ExtResource("2_dg77c"), ExtResource("4_2cqfq"), ExtResource("5_yaehf")])
+hill_far = Array[Texture2D]([ExtResource("4_dg77c"), ExtResource("7_ryguw"), ExtResource("8_d13ii")])
+hill_mid = Array[Texture2D]([ExtResource("5_vivmo"), ExtResource("10_1u8w0"), ExtResource("11_0odxb")])
+trees = Array[Texture2D]([ExtResource("6_2cqfq"), ExtResource("13_lswn8"), ExtResource("14_a6jrf")])
+sun_bgs = Array[Texture2D]([ExtResource("3_ycdy4"), ExtResource("16_d13ii"), ExtResource("16_d13ii")])
+
+[node name="sky" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0, 1)
+scroll_offset = Vector2(288, 159)
+repeat_size = Vector2(1152, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/sky"]
+position = Vector2(865, -159)
+scale = Vector2(2, 2)
+texture = ExtResource("2_dg77c")
+centered = false
+
+[node name="next" type="Sprite2D" parent="background/sky"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(865, -159)
+scale = Vector2(2, 2)
+texture = ExtResource("2_dg77c")
+centered = false
+
+[node name="moon" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0.05, 1)
+
+[node name="sun" type="Sprite2D" parent="background/moon"]
+position = Vector2(576, 115)
+scale = Vector2(2, 2)
+texture = ExtResource("3_ycdy4")
+
+[node name="moon" type="Sprite2D" parent="background/moon"]
+visible = false
+position = Vector2(872, 119)
+scale = Vector2(2, 2)
+texture = ExtResource("5_2cqfq")
+
+[node name="far" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0.15, 1)
+scroll_offset = Vector2(-870, -4)
+repeat_size = Vector2(1148, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/far"]
+position = Vector2(-1, 4)
+scale = Vector2(2, 2)
+texture = ExtResource("4_dg77c")
+centered = false
+
+[node name="next" type="Sprite2D" parent="background/far"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-1, 4)
+scale = Vector2(2, 2)
+texture = ExtResource("4_dg77c")
+centered = false
+
+[node name="mid" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0.3, 1)
+repeat_size = Vector2(1152, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/mid"]
+scale = Vector2(2, 2)
+texture = ExtResource("5_vivmo")
+centered = false
+
+[node name="next" type="Sprite2D" parent="background/mid"]
+modulate = Color(1, 1, 1, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("5_vivmo")
+centered = false
+
+[node name="trees" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(1152, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/trees"]
+position = Vector2(0, 2)
+scale = Vector2(2, 2)
+texture = ExtResource("6_2cqfq")
+centered = false
+
+[node name="next" type="Sprite2D" parent="background/trees"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 2)
+scale = Vector2(2, 2)
+texture = ExtResource("6_2cqfq")
+centered = false
 
 [node name="hill" type="Node2D" parent="."]
 script = ExtResource("1_ig7tw")
