@@ -6,7 +6,11 @@ extends Node2D
 @onready var bod: Label = $CanvasLayer/Bod
 @onready var mid: Label = $CanvasLayer/Mid
 @onready var head: Label = $CanvasLayer/Head
+@onready var end_screen: CanvasLayer = $end_screen
 @onready var f_score: Label = $end_screen/final_score
+@onready var d_score: Label = $end_screen/deep_score
+@onready var final_score_01: Sprite2D = $end_screen/FinalScore01
+@onready var final_score_02: Sprite2D = $end_screen/FinalScore02
 
 @onready var score_ar_labels: Array[Label] = [head, mid, bod]
 
@@ -14,8 +18,9 @@ const F_SCENE: PackedScene = preload("res://fairy.tscn")
 
 var saved_balls: Array[float] = []
 var targets: Array[float] = [RADI_HEAD, RADI_MID, RADI_BASE]
-var score_name: Array[String] = ['Head: ', 'Mid: ', 'Base: ']
+var score_name: Array[String] = ['Head: ', 'Mid: ', 'Bod: ']
 var scores: Array[float] = []
+var grades: Array[String] = ["S","A+", "A", "B+", "B", "C+", "C", "D+", "D"]
 var debug_lines = 0
 
 const RADI_BASE = 15.0               # desired score values for each part of the snowman in radius
@@ -36,6 +41,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_home"):    #debug final snowman build testing
 		saved_balls = [3, 6, 9]
+		scores = [0.8, 0.85, 0.9]
 		snowball.radius = 9
 		snowball.queue_redraw()
 		snowball.position = Vector2(1200, 569.124)
@@ -47,9 +53,25 @@ func _process(delta: float) -> void:
 		while absf(camera_2d.get_screen_center_position().x - camera_2d.global_position.x) > 1.0:
 			await get_tree().process_frame  # still gliding
 		
-		snowman_build()
-	
-	pass
+		await snowman_build()
+		await drum_roll()
+		d_score.visible_ratio = 0.0
+		d_score.show()
+		d_score.text = ""
+		for i in scores.size():
+			d_score.text += "%s%d%%\n" % [score_name[i], scores[i] * 100]
+		
+		var tween = d_score.create_tween()
+		tween.tween_property(d_score, "visible_ratio", 1.0, 1.5)\
+			.set_trans(Tween.TRANS_QUAD)\
+			.set_ease(Tween.EASE_IN)
+		
+		while not Input.is_anything_pressed(): 
+			await get_tree().process_frame
+		
+		var err := get_tree().reload_current_scene()
+		if err != OK:
+			push_error("Failed to reload scene: %s" % err)
 
 func snow_score_build(rad):
 	saved_balls.append(rad)
@@ -100,7 +122,7 @@ func cam_zoom(amount: float, time: float) -> void:
 	.set_trans(Tween.TRANS_ELASTIC)\
 	.set_ease(Tween.EASE_OUT_IN)
 	
-	await tween
+	await tween.finished
 
 func sum(accum, number):
 	return accum + number
@@ -135,7 +157,7 @@ func fairy_pickup() -> void:
 	await tween.finished
 
 func fairy_carry() -> void:
-	for child in get_children():
+	for child in get_children():  #add the fairies as children for ez animation
 		if child is AnimatedSprite2D:
 			child.reparent(snowball)
 	
@@ -150,7 +172,7 @@ func fairy_clear() -> void:
 		if child is AnimatedSprite2D:
 			child.queue_free()
 
-func bang() -> void:
+func bang() -> void:             # text popping in
 	for i in range(scores.size()):
 		score_ar_labels[i].text = "%s%d%%" % [score_name[i], scores[i] * 100]
 		score_ar_labels[i].show()
@@ -235,3 +257,30 @@ func drop_ball(r: float, land_y: float) -> void:
 				
 				var x_tween = child.create_tween()
 				x_tween.tween_property(child, "position:x", child.position.x * 4, down_time + up_time).set_delay(delay)
+
+func drum_roll() -> void:
+	end_screen.show()
+	var f_tween = final_score_01.create_tween()
+	var b_tween = final_score_02.create_tween()
+	
+	f_tween.set_loops()
+	f_tween.tween_property(final_score_01, "rotation", TAU, 6.0).as_relative()
+	b_tween.set_loops()
+	b_tween.tween_property(final_score_02, "rotation", -TAU, 6.0).as_relative()
+	
+	for i in range(40):
+		f_score.text = grades.pick_random()
+		await get_tree().create_timer(0.05).timeout
+	f_score.text = score_to_grade(final_score() * 100)
+
+
+func score_to_grade(s) -> String:
+	if s >= 100: return "S"
+	if s >= 95: return "A+"
+	if s >= 90: return "A"
+	if s >= 80: return "B+"
+	if s >= 70: return "B"
+	if s >= 60: return "C+"
+	if s >= 50: return "C"
+	if s >= 40: return "D+"
+	else: return "D"

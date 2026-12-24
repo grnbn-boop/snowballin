@@ -1,10 +1,12 @@
-[gd_scene load_steps=8 format=3 uid="uid://pc6bqgggto2o"]
+[gd_scene load_steps=11 format=3 uid="uid://pc6bqgggto2o"]
 
 [ext_resource type="Script" uid="uid://dteav87hcw1v2" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://clhuuu6yuejep" path="res://hill_script.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://cnf8wonldj3ke" path="res://snowball.gd" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://dn8p67m3q4hxm" path="res://snowball_cam.gd" id="4_1bvp3"]
 [ext_resource type="FontFile" uid="uid://cay1vrllteen" path="res://fonts/Jersey10-Regular.ttf" id="5_lquwl"]
+[ext_resource type="Texture2D" uid="uid://cb6tv4j4iqnk0" path="res://sprites/final_score_02.png" id="6_272bh"]
+[ext_resource type="Texture2D" uid="uid://jq5fg26qqoew" path="res://sprites/final_score_01.png" id="7_5vw27"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_7mycd"]
 font = ExtResource("5_lquwl")
@@ -14,6 +16,16 @@ outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_lquwl"]
 font = ExtResource("5_lquwl")
+font_size = 156
+outline_size = 9
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_272bh"]
+font = ExtResource("5_lquwl")
+font_size = 50
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_h2yge")
@@ -66,10 +78,33 @@ text = "Head:"
 label_settings = SubResource("LabelSettings_7mycd")
 
 [node name="end_screen" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="FinalScore02" type="Sprite2D" parent="end_screen"]
+position = Vector2(915, 194)
+texture = ExtResource("6_272bh")
+
+[node name="FinalScore01" type="Sprite2D" parent="end_screen"]
+position = Vector2(901, 196)
+texture = ExtResource("7_5vw27")
 
 [node name="final_score" type="Label" parent="end_screen"]
-visible = false
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Test"
+offset_left = 829.0
+offset_top = 109.0
+offset_right = 997.0
+offset_bottom = 277.0
+text = "A+"
 label_settings = SubResource("LabelSettings_lquwl")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="deep_score" type="Label" parent="end_screen"]
+visible = false
+offset_left = 831.0
+offset_top = 349.0
+offset_right = 1152.0
+offset_bottom = 556.0
+text = "Head:
+Mid:
+Bod:"
+label_settings = SubResource("LabelSettings_272bh")
