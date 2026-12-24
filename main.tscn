@@ -160,6 +160,7 @@ position_smoothing_enabled = true
 script = ExtResource("4_1bvp3")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="Bod" type="Label" parent="CanvasLayer"]
 visible = false
@@ -189,6 +190,7 @@ text = "Head:"
 label_settings = SubResource("LabelSettings_7mycd")
 
 [node name="end_screen" type="CanvasLayer" parent="."]
+layer = 2
 visible = false
 
 [node name="FinalScore02" type="Sprite2D" parent="end_screen"]
@@ -219,3 +221,23 @@ text = "Head:
 Mid:
 Bod:"
 label_settings = SubResource("LabelSettings_272bh")
+
+[node name="snow" type="Parallax2D" parent="."]
+repeat_size = Vector2(1152, 0)
+repeat_times = 5
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="snow"]
+position = Vector2(576, -500)
+amount = 180
+lifetime = 18.0
+preprocess = 18.0
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(576, 1)
+direction = Vector2(0.2, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
