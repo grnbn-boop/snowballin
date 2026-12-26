@@ -92,8 +92,10 @@ func snow_score_build(rad):
 		fairy_clear()
 		hill.hill_build()
 		snowball.ball_reset()
-		background.time_skip(index)
+		snowball.resting = true
 		camera_2d.cam_reset()
+		await background.time_skip(index)
+		snowball.resting = false
 	if saved_balls.size() == 3:
 		bang_clear()
 		await snowman_build()
@@ -102,9 +104,7 @@ func snow_score_build(rad):
 		while not Input.is_anything_pressed(): 
 			await get_tree().process_frame
 		
-		var err := get_tree().reload_current_scene()
-		if err != OK:
-			push_error("Failed to reload scene: %s" % err)
+		ScreenWipe.reload()
 
 func score_calc(rad: float, target: float) -> float:
 	var diff = abs(rad - target)
@@ -279,7 +279,6 @@ func drum_roll() -> void:
 	tween.tween_property(d_score, "visible_ratio", 1.0, 1.5)\
 		.set_trans(Tween.TRANS_QUAD)\
 		.set_ease(Tween.EASE_IN)
-
 
 func score_to_grade(s) -> String:
 	if s >= 100: return "S"

@@ -123,6 +123,27 @@ scale = Vector2(2, 2)
 texture = ExtResource("5_vivmo")
 centered = false
 
+[node name="bg_snow" type="Parallax2D" parent="background"]
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(1152, 0)
+repeat_times = 5
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="background/bg_snow"]
+position = Vector2(576, -500)
+amount = 180
+lifetime = 36.0
+preprocess = 36.0
+lifetime_randomness = 0.1
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(576, 1)
+direction = Vector2(0.2, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 30.0
+initial_velocity_max = 55.0
+scale_amount_max = 2.0
+
 [node name="trees" type="Parallax2D" parent="background"]
 scroll_scale = Vector2(0.5, 1)
 repeat_size = Vector2(1152, 0)

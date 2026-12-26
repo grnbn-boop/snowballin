@@ -34,6 +34,7 @@ func _process(delta: float) -> void:
 	print("col ", hill.hill_under(), " | slope ", hill.slope_under(slope_check), " | grounded ", grounded, " | vx ", velocity.x)
 	if Input.is_action_just_pressed("reset"):
 		var err := get_tree().reload_current_scene()
+		await ScreenWipe.screen_wipe()
 		if err != OK:
 			push_error("Failed to reload scene: %s" % err)
 	
@@ -137,6 +138,7 @@ func ball_reset() -> void:
 	radius = 1.0
 	velocity = Vector2.ZERO
 	position = start_pos
+	position.y = ball_movin()  
 	force = 0
 	angle = 0
 	queue_redraw()

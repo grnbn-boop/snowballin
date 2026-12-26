@@ -15,6 +15,10 @@ run/main_scene="uid://pc6bqgggto2o"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+ScreenWipe="*res://snow_wipe.tscn"
+
 [input]
 
 angle_up={
